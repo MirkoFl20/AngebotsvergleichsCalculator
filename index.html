@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angebotsvergleichs-Rechner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0d0d0d;
+            --bg-tertiary: #1a1a1a;
+            --cyan-500: #00d9ff;
+            --cyan-600: #00c4e6;
+            --magenta-500: #ff2d92;
+            --magenta-600: #e6298a;
+            --magenta-700: #cc2577;
+            --purple-500: #a855f7;
+            --purple-600: #9333ea;
+            --orange-500: #f97316;
+            --orange-600: #ea580c;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-muted: #6b6b7b;
+            --radius-sm: 16px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        [data-theme="1k5"] {
+            --bg-primary: #0f0725;
+            --bg-secondary: #1a0b3d;
+            --bg-tertiary: #2d1b69;
+            --cyan-500: #00d9ff;
+            --cyan-600: #00c4e6;
+            --magenta-500: #ff2d92;
+            --magenta-600: #e6298a;
+            --text-primary: #ffffff;
+            --text-secondary: #c7d0e0;
+            --text-muted: #9095b8;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -10%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle at 70% 20%, rgba(255, 45, 146, 0.15) 0%, rgba(255, 45, 146, 0.05) 40%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        [data-theme="1k5"] body::before {
+            background: radial-gradient(circle at 70% 20%, rgba(0, 217, 255, 0.15) 0%, rgba(255, 45, 146, 0.08) 40%, transparent 70%);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 32px 120px;
+        }
+        
+        @media (min-width: 768px) {
+            .container { padding: 80px 48px 140px; }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 1s ease-out;
+            position: relative;
+        }
+        
+        .theme-toggle {
+            background: rgba(0, 217, 255, 0.1);
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .header-controls {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .header-controls-center {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .control-button-modern {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        .control-button-modern:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .control-button-modern.theme-btn {
+            border-radius: 30px;
+            width: auto;
+            min-width: 120px;
+            padding: 0 20px;
+            gap: 10px;
+            flex-direction: row;
+        }
+        
+        .control-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .save-load-panel {
+            background: rgba(0, 217, 255, 0.03);
+            border: 1px solid rgba(0, 217, 255, 0.15);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.3s ease-out;
+        }
+        
+        .save-load-panel-collapsible {
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        
+        .save-load-panel-collapsible.active {
+            max-height: 2000px !important;
+            opacity: 1;
+        }
+        
+        .toggle-button-simple {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        
+        .toggle-button-simple:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--cyan-500);
+        }
+        
+        .save-button-compact {
+            background: var(--cyan-500);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 10px 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        
+        .save-button-compact:hover {
+            background: #00b8d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 217, 255, 0.3);
+        }
+        
+        .save-load-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .save-load-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--cyan-500);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .save-section {
+            margin-bottom: 32px;
+        }
+        
+        .save-button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--cyan-500), var(--purple-500));
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 12px 24px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .save-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 217, 255, 0.3);
+        }
+        
+        .load-section {
+            margin-top: 24px;
+        }
+        
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .saved-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+        }
+        
+        .saved-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 217, 255, 0.3);
+        }
+        
+        .saved-item-info {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .saved-item-name-date {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 200px;
+        }
+        
+        .saved-item-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 15px;
+        }
+        
+        .saved-item-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .saved-item-results {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+        
+        .saved-result-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .saved-result-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .saved-result-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--cyan-500);
+        }
+        
+        .saved-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            background: rgba(0, 217, 255, 0.1);
+            border-color: var(--cyan-500);
+            color: var(--cyan-500);
+        }
+        
+        .action-btn.delete:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        /* Modal Dialoge */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .modal-dialog {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .modal-message {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        .modal-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--cyan-500);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 16px;
+            margin-bottom: 24px;
+            transition: var(--transition);
+        }
+        
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--cyan-500);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .modal-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+        
+        .modal-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .modal-btn-confirm {
+            background: var(--cyan-500);
+            color: white;
+        }
+        
+        .modal-btn-confirm:hover {
+            background: #00b8d4;
+            transform: translateY(-2px);
+        }
+        
+        .modal-btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .modal-btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(0, 217, 255, 0.2);
+            border-color: var(--cyan-500);
+            transform: rotate(20deg);
+        }
+        
+        [data-theme="light"] .theme-toggle {
+            background: rgba(168, 85, 247, 0.1);
+            border-color: rgba(168, 85, 247, 0.3);
+        }
+        
+        [data-theme="light"] .theme-toggle:hover {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--purple-500);
+        }
+        
+        .header-logo {
+            font-size: clamp(36px, 6vw, 56px);
+            font-weight: 800;
+            color: var(--cyan-500);
+            filter: drop-shadow(0 0 20px rgba(0, 217, 255, 0.4));
+            margin-bottom: 12px;
+        }
+        
+        [data-theme="1k5"] .header-logo {
+            color: var(--cyan-500);
+            filter: drop-shadow(0 0 20px rgba(0, 217, 255, 0.4));
+        }
+        
+        .header-subtitle {
+            font-size: clamp(16px, 2.5vw, 20px);
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        .section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: clamp(28px, 5vw, 40px);
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 45, 146, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        [data-theme="1k5"] .section {
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(15, 7, 37, 0.9);
+        }
+        
+        .section-title {
+            font-size: clamp(22px, 3.5vw, 28px);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+        }
+        
+        .input-group {
+            margin-bottom: 28px;
+        }
+        
+        .input-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        /* Toggle Switch */
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .toggle-label-compact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .toggle-checkbox {
+            display: none;
+        }
+        
+        .toggle-slider {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+        
+        .toggle-slider-compact {
+            position: relative;
+            width: 32px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 9px;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 2px;
+            top: 2px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        
+        .toggle-slider-compact::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            left: 1px;
+            top: 1px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider::before {
+            transform: translateX(20px);
+            background: #10b981;
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider-compact {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+        }
+        
+        .toggle-checkbox:checked + .toggle-slider-compact::before {
+            transform: translateX(14px);
+            background: #10b981;
+        }
+        
+        .toggle-text {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        
+        .toggle-text-compact {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+        
+        /* System Comparison Panel */
+        .system-comparison-panel {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.4s ease, opacity 0.4s ease, margin 0.4s ease;
+        }
+        
+        .system-comparison-panel.active {
+            max-height: 800px;
+            opacity: 1;
+            margin-bottom: 24px;
+        }
+        
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 217, 255, 0.2);
+            color: var(--cyan-500);
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        
+        .info-icon:hover {
+            background: rgba(0, 217, 255, 0.4);
+            transform: scale(1.1);
+        }
+        
+        .info-icon-small {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            background: rgba(0, 217, 255, 0.2);
+            color: var(--cyan-500);
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        
+        .info-icon-small:hover {
+            background: rgba(0, 217, 255, 0.4);
+            transform: scale(1.1);
+        }
+        
+        .comparison-row.info-row {
+            display: none;
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+        
+        .comparison-row.info-row.active {
+            display: grid;
+        }
+        
+        .info-tooltip-expanded {
+            background: rgba(0, 217, 255, 0.08);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin: 4px 0 12px 0;
+        }
+        
+        .info-tooltip-twocol {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 8px 0 16px 0;
+        }
+        
+        @media (max-width: 767px) {
+            .info-tooltip-twocol {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .info-col {
+            border-radius: var(--radius-sm);
+            padding: 16px;
+        }
+        
+        .info-col-comp {
+            background: rgba(249, 115, 22, 0.08);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+        }
+        
+        .info-col-k5 {
+            background: rgba(168, 85, 247, 0.08);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        
+        .info-col-standard {
+            background: rgba(150, 150, 150, 0.08);
+            border: 1px solid rgba(150, 150, 150, 0.2);
+        }
+        
+        .info-col-intelligent {
+            background: rgba(0, 217, 255, 0.08);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+        
+        .info-col-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .info-col-comp .info-col-title {
+            color: var(--orange-500);
+        }
+        
+        .info-col-k5 .info-col-title {
+            color: var(--purple-500);
+        }
+        
+        .info-col-standard .info-col-title {
+            color: #969696;
+        }
+        
+        .info-col-intelligent .info-col-title {
+            color: var(--cyan-500);
+        }
+        
+        .info-col-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        .input-field {
+            width: 100%;
+            background: rgba(0, 217, 255, 0.03);
+            border: 1px solid rgba(0, 217, 255, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            font-size: 17px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--cyan-500);
+            box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+        }
+        
+        .info-box-collapsible {
+            background: rgba(0, 217, 255, 0.03);
+            border: 1px solid rgba(0, 217, 255, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 0;
+            margin-top: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .info-box-collapsible.active {
+            max-height: 200px;
+            padding: 16px 20px;
+            margin-top: 12px;
+            opacity: 1;
+        }
+        
+        .info-box-title {
+            font-weight: 700;
+            color: var(--cyan-500);
+            display: block;
+            margin-bottom: 6px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .comparison-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        @media (min-width: 1100px) {
+            .comparison-grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (min-width: 768px) and (max-width: 1099px) {
+            .comparison-grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .comparison-grid-3 .comparison-card.vergleich {
+                grid-column: 1 / -1;
+            }
+        }
+        
+        /* Horizontal Comparison Table */
+        .comparison-wrapper {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: clamp(20px, 4vw, 32px);
+            margin-bottom: 32px;
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            overflow-x: auto;
+        }
+        
+        .comparison-row-header,
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+            min-width: 600px;
+        }
+        
+        .comparison-row-header {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid rgba(0, 217, 255, 0.2);
+        }
+        
+        .comparison-row-header .comparison-col {
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .comparison-row {
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.05);
+            transition: var(--transition);
+        }
+        
+        .comparison-row:hover {
+            background: rgba(0, 217, 255, 0.03);
+            border-radius: var(--radius-sm);
+        }
+        
+        .comparison-row:last-child {
+            border-bottom: none;
+        }
+        
+        .comparison-col {
+            padding: 8px 12px;
+            text-align: center;
+            font-size: clamp(15px, 2vw, 17px);
+        }
+        
+        .comparison-col.empty {
+            /* Leere Ecke oben links */
+        }
+        
+        .comparison-col.label {
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-secondary);
+            padding-left: 0;
+        }
+        
+        .comparison-col.value {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Header Spalten */
+        .comparison-col.col-wettbewerber {
+            color: var(--orange-500);
+            font-weight: 700;
+            border: 2px solid var(--orange-500);
+            border-radius: var(--radius-sm);
+            background: rgba(249, 115, 22, 0.05);
+        }
+        
+        .comparison-col.col-k5 {
+            color: #10b981;
+            font-weight: 700;
+            border: 2px solid #10b981;
+            border-radius: var(--radius-sm);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        
+        .comparison-col.col-vergleich {
+            color: var(--cyan-500);
+            font-weight: 700;
+            border: 2px solid var(--cyan-500);
+            border-radius: var(--radius-sm);
+            background: rgba(0, 217, 255, 0.05);
+        }
+        
+        /* Werte Farbcodierung */
+        .comparison-col.col-wettbewerber.value {
+            color: var(--text-primary);
+            border: none;
+            background: transparent;
+        }
+        
+        .comparison-col.col-k5.value {
+            color: var(--text-primary);
+            border: none;
+            background: transparent;
+        }
+        
+        .comparison-col.col-k5.value.winner-cell {
+            color: var(--purple-500);
+            font-weight: 800;
+        }
+        
+        .comparison-col.col-vergleich.value {
+            border: none;
+            background: transparent;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        
+        /* Vergleich: Gewinner-Farbe */
+        .comparison-col.vergleich-winner-k5 {
+            color: #10b981 !important;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: var(--radius-sm);
+        }
+        
+        .comparison-col.vergleich-winner-comp {
+            color: var(--orange-500) !important;
+            background: rgba(249, 115, 22, 0.08);
+            border-radius: var(--radius-sm);
+        }
+        
+        /* Advantage Banner */
+        .advantage-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.02));
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: var(--radius-lg);
+            padding: clamp(32px, 5vw, 48px);
+            margin-bottom: 32px;
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.15);
+        }
+        
+        .advantage-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        .advantage-badge {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            font-weight: 900;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+        }
+        
+        .advantage-title {
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .advantage-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        @media (min-width: 768px) {
+            .advantage-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .advantage-item {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: var(--radius-md);
+            padding: 32px 24px;
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .advantage-item:hover {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+        }
+        
+        .advantage-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .advantage-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .advantage-value {
+            font-size: clamp(36px, 5vw, 48px);
+            font-weight: 900;
+            line-height: 1;
+            margin: 8px 0;
+        }
+        
+        .advantage-value.green {
+            color: #10b981;
+            text-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+        }
+        
+        .advantage-unit {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        
+        .advantage-footer {
+            background: rgba(16, 185, 129, 0.05);
+            border-radius: var(--radius-sm);
+            padding: 20px 24px;
+            text-align: center;
+        }
+        
+        .advantage-footer p {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        .advantage-footer strong {
+            color: #10b981;
+            font-weight: 700;
+        }
+        
+        }
+        
+        .explanation-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: clamp(28px, 5vw, 40px);
+            margin-bottom: 32px;
+            border: 1px solid rgba(0, 217, 255, 0.1);
+        }
+        
+        .explanation-title {
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 800;
+            color: var(--cyan-500);
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        
+        .explanation-card {
+            background: rgba(0, 217, 255, 0.03);
+            border: 1px solid rgba(0, 217, 255, 0.15);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .explanation-card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+        
+        .explanation-card p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        
+        .explanation-highlight {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(0, 217, 255, 0.1));
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--purple-500);
+            margin-top: 16px;
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="header-logo">Angebotsvergleichs-Rechner</h1>
+            <div class="header-controls-center">
+                <button class="control-button-modern theme-btn" onclick="toggleTheme()" id="themeToggle">
+                    <svg class="theme-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="#d1d5db">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <span class="control-label">Dark</span>
+                </button>
+                <button class="control-button-modern" onclick="fillExampleValues()" title="Zufallswerte generieren">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="#d1d5db">
+                        <rect x="2" y="2" width="7" height="7" rx="1.5"/>
+                        <rect x="11" y="2" width="7" height="7" rx="1.5"/>
+                        <rect x="2" y="11" width="7" height="7" rx="1.5"/>
+                        <rect x="11" y="11" width="7" height="7" rx="1.5"/>
+                    </svg>
+                </button>
+                <button class="control-button-modern" onclick="clearAllFields()" title="Zurücksetzen">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 class="section-title" style="margin-bottom: 0;">Basisdaten</h2>
+                <label class="toggle-label-compact">
+                    <span class="toggle-text-compact">Systemgegenüberstellung</span>
+                    <input type="checkbox" class="toggle-checkbox" id="systemComparisonToggle">
+                    <span class="toggle-slider-compact"></span>
+                </label>
+            </div>
+            
+            <!-- Kollabierbare Systemgegenüberstellung -->
+            <div class="system-comparison-panel" id="systemComparisonPanel">
+                <div class="grid-2" style="gap: 20px; margin-bottom: 20px;">
+                    <div style="background: rgba(249, 115, 22, 0.05); border: 1px solid rgba(249, 115, 22, 0.2); border-radius: var(--radius-md); padding: 16px;">
+                        <h3 style="font-size: 14px; font-weight: 700; color: var(--orange-500); margin-bottom: 12px; text-transform: uppercase;"><span id="compSystemTitle">Anbieter 1</span> - Systemwerte</h3>
+                        <div class="input-group">
+                            <label class="input-label">Jahresstromverbrauch</label>
+                            <input type="text" class="input-field" inputmode="decimal" id="comp_annualConsumption" value="" placeholder="Standard verwenden" step="100">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Reststrom aus dem Netz</label>
+                            <input type="text" class="input-field" inputmode="decimal" id="comp_residualPower" value="" placeholder="Standard verwenden" step="100">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Einspeisung ins Netz</label>
+                            <input type="text" class="input-field" inputmode="decimal" id="comp_feedIn" value="" placeholder="Standard verwenden" step="100">
+                        </div>
+                    </div>
+                    
+                    <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-md); padding: 16px;">
+                        <h3 style="font-size: 14px; font-weight: 700; color: #10b981; margin-bottom: 12px; text-transform: uppercase;"><span id="k5SystemTitle">Anbieter 2</span> - Systemwerte</h3>
+                        <div class="input-group">
+                            <label class="input-label">Jahresstromverbrauch</label>
+                            <input type="text" class="input-field" inputmode="decimal" id="k5_annualConsumption" value="" placeholder="Standard verwenden" step="100">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Reststrom aus dem Netz</label>
+                            <input type="text" class="input-field" inputmode="decimal" id="k5_residualPower" value="" placeholder="Standard verwenden" step="100">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Einspeisung ins Netz</label>
+                            <input type="text" class="input-field" inputmode="decimal" id="k5_feedIn" value="" placeholder="Standard verwenden" step="100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid-3">
+                <div class="input-group">
+                    <label class="input-label">
+                        Jahresstromverbrauch
+                        <span class="info-icon" onclick="toggleInfo('info1')">ⓘ</span>
+                    </label>
+                    <input type="text" class="input-field" inputmode="decimal" id="annualConsumption" value="" placeholder="10.000 kWh" step="100">
+                    <div class="info-box-collapsible" id="info1">
+                        <span class="info-box-title">Was ist das?</span>
+                        Gesamter Stromverbrauch Ihres Haushalts pro Jahr (inkl. E-Auto, Wärmepumpe)
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">
+                        Reststrom aus dem Netz
+                        <span class="info-icon" onclick="toggleInfo('info2')">ⓘ</span>
+                    </label>
+                    <input type="text" class="input-field" inputmode="decimal" id="residualPower" value="" placeholder="4.000 kWh" step="100">
+                    <div class="info-box-collapsible" id="info2">
+                        <span class="info-box-title">Was ist Reststrom?</span>
+                        Strom, den Sie trotz PV-Anlage noch aus dem Netz beziehen müssen
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">
+                        Einspeisung ins Netz
+                        <span class="info-icon" onclick="toggleInfo('info3')">ⓘ</span>
+                    </label>
+                    <input type="text" class="input-field" inputmode="decimal" id="feedIn" value="" placeholder="4.500 kWh" step="100">
+                    <div class="info-box-collapsible" id="info3">
+                        <span class="info-box-title">Was ist Einspeisung?</span>
+                        Überschüssiger Solarstrom, der ins Netz eingespeist und vergütet wird
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid-2">
+            <div class="section">
+                <div class="input-group" style="margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="input-label" style="margin-bottom: 0;">Anbieter 1</label>
+                        <label class="toggle-label-compact">
+                            <span class="toggle-text-compact">Intelligentes System</span>
+                            <input type="checkbox" class="toggle-checkbox" id="compSmartSystem">
+                            <span class="toggle-slider-compact"></span>
+                        </label>
+                    </div>
+                    <input type="text" class="input-field" id="compName" value="" placeholder="Name">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Investitionssumme</label>
+                    <input type="text" class="input-field" inputmode="decimal" id="compPrice" value="" placeholder="18.000 €" step="100">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Netzbezugspreis</label>
+                    <input type="text" class="input-field" inputmode="decimal" id="compGridPrice" value="" placeholder="35 Cent/kWh" step="0.1">
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="input-group" style="margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="input-label" style="margin-bottom: 0;">Anbieter 2</label>
+                        <label class="toggle-label-compact">
+                            <span class="toggle-text-compact">Intelligentes System</span>
+                            <input type="checkbox" class="toggle-checkbox" id="k5SmartSystem">
+                            <span class="toggle-slider-compact"></span>
+                        </label>
+                    </div>
+                    <input type="text" class="input-field" id="k5Name" value="" placeholder="Name">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Investitionssumme</label>
+                    <input type="text" class="input-field" inputmode="decimal" id="k5Price" value="" placeholder="22.000 €" step="0.01">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Netzbezugspreis</label>
+                    <input type="text" class="input-field" inputmode="decimal" id="k5GridPrice" value="" placeholder="18 Cent/kWh" step="0.01">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Comparison Table -->
+        <div class="comparison-wrapper">
+            <div class="comparison-row-header">
+                <div class="comparison-col empty"></div>
+                <div class="comparison-col col-wettbewerber" id="compHeaderName"></div>
+                <div class="comparison-col col-k5" id="k5HeaderName"></div>
+                <div class="comparison-col col-vergleich">Differenz</div>
+            </div>
+            
+            <div class="comparison-row">
+                <div class="comparison-col label">Investition</div>
+                <div class="comparison-col col-wettbewerber value" id="compInvestment">0 €</div>
+                <div class="comparison-col col-k5 value" id="k5Investment">0 €</div>
+                <div class="comparison-col col-vergleich value" id="diffInvestment">0 €</div>
+            </div>
+            
+            <div class="comparison-row">
+                <div class="comparison-col label">
+                    Netzbezugkosten (pro Jahr)
+                    <span class="info-icon-small" onclick="toggleTableInfo('infoNetzbezug')">ⓘ</span>
+                </div>
+                <div class="comparison-col col-wettbewerber value" id="compGridYearly">0 €</div>
+                <div class="comparison-col col-k5 value" id="k5GridYearly">0 €</div>
+                <div class="comparison-col col-vergleich value" id="diffGridYearly">0 €</div>
+            </div>
+            <div class="comparison-row info-row" id="infoNetzbezug">
+                <div class="comparison-col" style="grid-column: 1 / -1;">
+                    <div class="info-tooltip-twocol">
+                        <div class="info-col info-col-standard">
+                            <div class="info-col-title">Standard PV-Anlage</div>
+                            <div class="info-col-text">• Keine intelligente Steuerung<br>• Verbraucher, Wärmepumpe und E-Auto laufen mit teurem Netzstrom<br>• Keine Optimierung auf Sonnenzeiten<br>→ <strong>+15% höherer Netzbezug</strong></div>
+                        </div>
+                        <div class="info-col info-col-intelligent">
+                            <div class="info-col-title">Intelligente PV-Anlage</div>
+                            <div class="info-col-text">• Verbraucher werden bei Sonnenschein eingeschaltet<br>• E-Auto Ladung wird in sonnige Zeiträume gelegt<br>• Vorlauftemperatur der Wärmepumpe wird bei Sonnenschein erhöht<br>→ <strong>Netzbezug bleibt gering</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="comparison-row">
+                <div class="comparison-col label">
+                    EEG-Vergütung (pro Jahr)
+                    <span class="info-icon-small" onclick="toggleTableInfo('infoEeg')">ⓘ</span>
+                </div>
+                <div class="comparison-col col-wettbewerber value" id="compEegYearly">0 €</div>
+                <div class="comparison-col col-k5 value" id="k5EegYearly">0 €</div>
+                <div class="comparison-col col-vergleich value" id="diffEegYearly">0 €</div>
+            </div>
+            <div class="comparison-row info-row" id="infoEeg">
+                <div class="comparison-col" style="grid-column: 1 / -1;">
+                    <div class="info-tooltip-twocol">
+                        <div class="info-col info-col-standard">
+                            <div class="info-col-title">Standard PV-Anlage</div>
+                            <div class="info-col-text">• Solarspitzengesetz: Zwangsabschaltung bei Netzüberlastung<br>• PV-Peaks zur Mittagszeit gehen verloren<br>• Kein intelligentes Ausweichen<br>→ <strong>-20% weniger EEG-Vergütung</strong></div>
+                        </div>
+                        <div class="info-col info-col-intelligent">
+                            <div class="info-col-title">Intelligente PV-Anlage</div>
+                            <div class="info-col-text">• Erkennt Abregelung voraus<br>• PV-Peaks werden in Batterie gespeichert<br>• Automatische Aktivierung von Verbrauchern bei Solarspitzen<br>• Umgehung der Zwangsabschaltung<br>→ <strong>EEG-Vergütung bleibt erhalten</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="comparison-row">
+                <div class="comparison-col label">Energiekosten pro Jahr</div>
+                <div class="comparison-col col-wettbewerber value" id="compYearly">0 €</div>
+                <div class="comparison-col col-k5 value" id="k5Yearly">0 €</div>
+                <div class="comparison-col col-vergleich value" id="diffYearly">0 €</div>
+            </div>
+            
+            <div class="comparison-row">
+                <div class="comparison-col label">Energiekosten pro Monat</div>
+                <div class="comparison-col col-wettbewerber value" id="compMonthly">0 €</div>
+                <div class="comparison-col col-k5 value" id="k5Monthly">0 €</div>
+                <div class="comparison-col col-vergleich value" id="diffMonthly">0 €</div>
+            </div>
+            
+            <div class="comparison-row">
+                <div class="comparison-col label">Kostendifferenz in 30 Jahren</div>
+                <div class="comparison-col col-wettbewerber value" id="compTotal20">0 €</div>
+                <div class="comparison-col col-k5 value" id="k5Total20">0 €</div>
+                <div class="comparison-col col-vergleich value" id="diffTotal20">0 €</div>
+            </div>
+        </div>
+        
+        <!-- Vorteil Banner -->
+        <div class="advantage-banner">
+            <div class="advantage-header">
+                <div class="advantage-badge">✓</div>
+                <h3 class="advantage-title" id="advantageTitle">Ihr Vorteil</h3>
+            </div>
+            
+            <div class="advantage-grid">
+                <div class="advantage-item">
+                    <div class="advantage-content">
+                        <div class="advantage-label">Preisdifferenz ausgeglichen nach</div>
+                        <div class="advantage-value green" id="paybackYears">0</div>
+                        <div class="advantage-unit">Jahren</div>
+                    </div>
+                </div>
+                
+                <div class="advantage-item">
+                    <div class="advantage-content">
+                        <div class="advantage-label">Sparen Sie jedes Jahr</div>
+                        <div class="advantage-value green" id="yearlySavings">0 €</div>
+                        <div class="advantage-unit">weniger Energiekosten</div>
+                    </div>
+                </div>
+                
+                <div class="advantage-item">
+                    <div class="advantage-content">
+                        <div class="advantage-label">Gesamtvorteil</div>
+                        <div class="advantage-value green" id="total30Display">0 €</div>
+                        <div class="advantage-unit">über 30 Jahre</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Speicher/Laden Section -->
+    <div class="container" style="margin-top: -40px; padding-top: 0;">
+        <div class="section">
+            <h2 class="section-title">Berechnungen speichern</h2>
+            
+            <div style="padding: 20px 0;">
+                <div class="save-section" style="margin-bottom: 24px;">
+                    <label class="input-label">Name für aktuelle Berechnung</label>
+                    <div style="display: flex; gap: 12px;">
+                        <input type="text" id="saveName" class="input-field" placeholder="z.B. Kunde Müller" style="flex: 1;">
+                        <div id="saveButtons" style="display: flex; gap: 12px;">
+                            <button class="save-button-compact" onclick="saveCalculation()">
+                                Speichern
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="load-section">
+                    <label class="input-label">Gespeicherte Berechnungen</label>
+                    <div id="savedList" class="saved-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const EEG_TARIFF = 0.07;
+        const COMPETITOR_GRID_INCREASE = 0.15;
+        const COMPETITOR_EEG_DECREASE = 0.20;
+        
+        let currentLoadedIndex = null; // Track which calculation is loaded
+        
+        function setSaveButtonMode(isEditing, loadedName = '') {
+            const saveButtons = document.getElementById('saveButtons');
+            const nameInput = document.getElementById('saveName');
+            
+            if (isEditing) {
+                // Editing mode: Show "Aktualisieren" and "Als neu speichern"
+                nameInput.value = loadedName;
+                saveButtons.innerHTML = `
+                    <button class="save-button-compact" onclick="updateCurrentCalculation()">
+                        Aktualisieren
+                    </button>
+                    <button class="save-button-compact" onclick="saveAsNew()">
+                        Als neu speichern
+                    </button>
+                `;
+            } else {
+                // New mode: Show only "Speichern"
+                nameInput.value = '';
+                saveButtons.innerHTML = `
+                    <button class="save-button-compact" onclick="saveCalculation()">
+                        Speichern
+                    </button>
+                `;
+            }
+        }
+        
+        function calculate() {
+            const systemComparisonActive = document.getElementById('systemComparisonToggle').checked;
+            
+            // Standard-Werte oder individuelle Werte (mit Formatierung parsen)
+            let comp_residualPower, comp_feedIn, k5_residualPower, k5_feedIn;
+            
+            if (systemComparisonActive) {
+                // Individuelle Werte für jeden Anbieter
+                comp_residualPower = parseFormattedNumber(document.getElementById('comp_residualPower').value) || 
+                                    parseFormattedNumber(document.getElementById('residualPower').value) || 0;
+                comp_feedIn = parseFormattedNumber(document.getElementById('comp_feedIn').value) || 
+                             parseFormattedNumber(document.getElementById('feedIn').value) || 0;
+                k5_residualPower = parseFormattedNumber(document.getElementById('k5_residualPower').value) || 
+                                  parseFormattedNumber(document.getElementById('residualPower').value) || 0;
+                k5_feedIn = parseFormattedNumber(document.getElementById('k5_feedIn').value) || 
+                           parseFormattedNumber(document.getElementById('feedIn').value) || 0;
+            } else {
+                // Standard-Werte für beide
+                const residualPower = parseFormattedNumber(document.getElementById('residualPower').value) || 0;
+                const feedIn = parseFormattedNumber(document.getElementById('feedIn').value) || 0;
+                comp_residualPower = residualPower;
+                comp_feedIn = feedIn;
+                k5_residualPower = residualPower;
+                k5_feedIn = feedIn;
+            }
+            
+            const k5Price = parseFormattedNumber(document.getElementById('k5Price').value) || 0;
+            const k5GridPrice = parseFormattedNumber(document.getElementById('k5GridPrice').value) / 100 || 0;
+            const compPrice = parseFormattedNumber(document.getElementById('compPrice').value) || 0;
+            const compGridPrice = parseFormattedNumber(document.getElementById('compGridPrice').value) / 100 || 0;
+            
+            // Check smart system toggles
+            const compHasSmartSystem = document.getElementById('compSmartSystem').checked;
+            const k5HasSmartSystem = document.getElementById('k5SmartSystem').checked;
+            
+            // Competitor - apply penalties only if NO smart system
+            const compGridMultiplier = compHasSmartSystem ? 1 : (1 + COMPETITOR_GRID_INCREASE);
+            const compEegMultiplier = compHasSmartSystem ? 1 : (1 - COMPETITOR_EEG_DECREASE);
+            
+            const compGridPowerYearly = comp_residualPower * compGridMultiplier;
+            const compGridCostYearly = compGridPowerYearly * compGridPrice;
+            const compFeedInYearly = comp_feedIn * compEegMultiplier;
+            const compEegRevenueYearly = compFeedInYearly * EEG_TARIFF;
+            const compEnergyCostYearly = compGridCostYearly - compEegRevenueYearly;
+            const compEnergyCostMonthly = compEnergyCostYearly / 12;
+            const compTotal30 = compEnergyCostYearly * 30;
+            
+            // 1KOMMA5° - apply penalties only if NO smart system
+            const k5GridMultiplier = k5HasSmartSystem ? 1 : (1 + COMPETITOR_GRID_INCREASE);
+            const k5EegMultiplier = k5HasSmartSystem ? 1 : (1 - COMPETITOR_EEG_DECREASE);
+            
+            const k5GridPowerYearly = k5_residualPower * k5GridMultiplier;
+            const k5GridCostYearly = k5GridPowerYearly * k5GridPrice;
+            const k5FeedInYearly = k5_feedIn * k5EegMultiplier;
+            const k5EegRevenueYearly = k5FeedInYearly * EEG_TARIFF;
+            const k5EnergyCostYearly = k5GridCostYearly - k5EegRevenueYearly;
+            const k5EnergyCostMonthly = k5EnergyCostYearly / 12;
+            const k5Total30 = k5EnergyCostYearly * 30;
+            
+            // Differences
+            const diffInvestment = compPrice - k5Price;
+            const diffGridYearly = compGridCostYearly - k5GridCostYearly;
+            const diffEegYearly = k5EegRevenueYearly - compEegRevenueYearly;
+            const diffMonthly = compEnergyCostMonthly - k5EnergyCostMonthly;
+            const diffYearly = compEnergyCostYearly - k5EnergyCostYearly;
+            const diffTotal30 = compTotal30 - k5Total30;
+            const paybackYears = diffInvestment / diffYearly;
+            
+            // Update Competitor
+            document.getElementById('compInvestment').textContent = formatCurrency(compPrice);
+            document.getElementById('compGridYearly').textContent = '-' + formatCurrency(compGridCostYearly);
+            document.getElementById('compEegYearly').textContent = '+' + formatCurrency(compEegRevenueYearly);
+            document.getElementById('compMonthly').textContent = '-' + formatCurrency(compEnergyCostMonthly);
+            document.getElementById('compYearly').textContent = '-' + formatCurrency(compEnergyCostYearly);
+            document.getElementById('compTotal20').textContent = '-' + formatCurrency(compTotal30);
+            
+            // Update 1KOMMA5°
+            document.getElementById('k5Investment').textContent = formatCurrency(k5Price);
+            document.getElementById('k5GridYearly').textContent = '-' + formatCurrency(k5GridCostYearly);
+            document.getElementById('k5EegYearly').textContent = '+' + formatCurrency(k5EegRevenueYearly);
+            document.getElementById('k5Monthly').textContent = '-' + formatCurrency(k5EnergyCostMonthly);
+            document.getElementById('k5Yearly').textContent = '-' + formatCurrency(k5EnergyCostYearly);
+            document.getElementById('k5Total20').textContent = '-' + formatCurrency(k5Total30);
+            
+            // Check if we have all necessary values for calculation
+            const hasAllValues = (comp_residualPower > 0 || k5_residualPower > 0) && 
+                                (comp_feedIn > 0 || k5_feedIn > 0) && 
+                                (compPrice > 0 || k5Price > 0) && 
+                                (compGridPrice > 0 || k5GridPrice > 0);
+            
+            // Update Vergleich mit dynamischen Farben (nur wenn alle Werte vorhanden)
+            if (hasAllValues) {
+                // Bei Differenz = 0 → null (weiß), sonst Gewinner ermitteln
+                // Investition: diffInvestment > 0 = Wettbewerber teurer = K5 günstiger = K5 gewinnt
+                updateComparison('diffInvestment', diffInvestment, diffInvestment === 0 ? null : (diffInvestment > 0));
+                updateComparison('diffGridYearly', diffGridYearly, diffGridYearly === 0 ? null : (diffGridYearly > 0));
+                updateComparison('diffEegYearly', diffEegYearly, diffEegYearly === 0 ? null : (diffEegYearly > 0));
+                updateComparison('diffMonthly', diffMonthly, diffMonthly === 0 ? null : (diffMonthly > 0));
+                updateComparison('diffYearly', diffYearly, diffYearly === 0 ? null : (diffYearly > 0));
+                updateComparison('diffTotal20', diffTotal30, diffTotal30 === 0 ? null : (diffTotal30 > 0));
+            } else {
+                // Setze Differenz-Werte zurück auf weiß wenn keine vollständigen Daten
+                updateComparison('diffInvestment', diffInvestment, null);
+                updateComparison('diffGridYearly', diffGridYearly, null);
+                updateComparison('diffEegYearly', diffEegYearly, null);
+                updateComparison('diffMonthly', diffMonthly, null);
+                updateComparison('diffYearly', diffYearly, null);
+                updateComparison('diffTotal20', diffTotal30, null);
+            }
+            
+            document.getElementById('paybackYears').textContent = Math.abs(paybackYears).toFixed(1);
+            document.getElementById('yearlySavings').textContent = formatCurrency(diffYearly);
+            document.getElementById('total30Display').textContent = formatCurrency(diffTotal30);
+            
+            // Update advantage title based on winner
+            const k5Name = document.getElementById('k5Name').value || 'Anbieter 2';
+            const compName = document.getElementById('compName').value || 'Anbieter 1';
+            const winnerName = diffTotal30 > 0 ? k5Name : compName;
+            document.getElementById('advantageTitle').textContent = `Ihr Vorteil mit ${winnerName}`;
+        }
+        
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('de-DE', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+        
+        function formatNumber(value) {
+            return new Intl.NumberFormat('de-DE').format(value);
+        }
+        
+        function parseFormattedNumber(str) {
+            if (!str) return 0;
+            return parseFloat(str.toString().replace(/\./g, '').replace(',', '.')) || 0;
+        }
+        
+        // Formatierung für Eingabefelder bei Blur
+        function setupInputFormatting(inputId, unit = '') {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            
+            // Flag um doppelte Events zu vermeiden
+            if (input.dataset.formattingSetup === 'true') return;
+            input.dataset.formattingSetup = 'true';
+            
+            input.addEventListener('focus', function() {
+                // Entferne Formatierung beim Focus - zeige nur Zahl
+                const strValue = this.value.toString();
+                const numValue = parseFormattedNumber(strValue);
+                if (numValue > 0) {
+                    this.value = numValue;
+                }
+            });
+            
+            input.addEventListener('blur', function() {
+                // Formatieren und speichern
+                const strValue = this.value.toString();
+                const numValue = parseFormattedNumber(strValue);
+                
+                if (numValue > 0) {
+                    // Formatieren mit Einheit
+                    this.value = formatNumber(numValue) + (unit ? ' ' + unit : '');
+                    // Trigger calculate nach Formatierung
+                    calculate();
+                } else if (strValue === '' || strValue === '0') {
+                    // Leeres Feld auch berechnen
+                    this.value = '';
+                    calculate();
+                }
+            });
+        }
+        
+        function updateComparison(elementId, value, k5Wins) {
+            const element = document.getElementById(elementId);
+            const formattedValue = formatCurrency(Math.abs(value));
+            
+            // Text mit + oder - Präfix
+            if (elementId === 'diffEegYearly') {
+                element.textContent = (value > 0 ? '+' : '-') + formattedValue;
+            } else if (elementId === 'diffGridYearly' || elementId === 'diffMonthly' || elementId === 'diffYearly' || elementId === 'diffTotal20') {
+                // Energiekosten-Differenzen: Positiv = Ersparnis, zeigen als Minus (weniger Kosten)
+                element.textContent = '-' + formattedValue;
+            } else {
+                element.textContent = formattedValue;
+            }
+            
+            // Farbe basierend auf Gewinner (nur wenn k5Wins nicht null ist)
+            element.className = 'comparison-col col-vergleich value';
+            if (k5Wins === null) {
+                // Keine Farbe - bleibt weiß
+                return;
+            }
+            
+            if (k5Wins) {
+                element.classList.add('vergleich-winner-k5');
+            } else {
+                element.classList.add('vergleich-winner-comp');
+            }
+        }
+        
+        function toggleInfo(id) {
+            const infoBox = document.getElementById(id);
+            infoBox.classList.toggle('active');
+        }
+        
+        function toggleTableInfo(id) {
+            const infoRow = document.getElementById(id);
+            infoRow.classList.toggle('active');
+        }
+        
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === '1k5' ? '' : '1k5';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme || 'dark');
+            
+            const iconSvg = document.querySelector('.theme-icon-svg');
+            const label = document.querySelector('.control-label');
+            
+            if (newTheme === '1k5') {
+                // Lightning bolt icon
+                iconSvg.innerHTML = '<path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" fill="#d1d5db"/>';
+                label.textContent = '1K5°';
+            } else {
+                // Moon icon
+                iconSvg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#d1d5db"/>';
+                label.textContent = 'Dark';
+            }
+        }
+        
+        function fillExampleValues() {
+            // Basisdaten
+            document.getElementById('annualConsumption').value = '10.000 kWh';
+            document.getElementById('residualPower').value = '4.000 kWh';
+            document.getElementById('feedIn').value = '4.500 kWh';
+            
+            // Anbieter 1
+            document.getElementById('compName').value = 'Wettbewerber';
+            document.getElementById('compPrice').value = '15.000 €';
+            document.getElementById('compGridPrice').value = '35 Cent/kWh';
+            
+            // Anbieter 2
+            document.getElementById('k5Name').value = '1KOMMA5°';
+            document.getElementById('k5Price').value = '18.000 €';
+            document.getElementById('k5GridPrice').value = '18 Cent/kWh';
+            document.getElementById('k5SmartSystem').checked = true;
+            
+            // Namen aktualisieren
+            document.getElementById('compHeaderName').textContent = 'Wettbewerber';
+            document.getElementById('compSystemTitle').textContent = 'Wettbewerber';
+            document.getElementById('k5HeaderName').textContent = '1KOMMA5°';
+            document.getElementById('k5SystemTitle').textContent = '1KOMMA5°';
+            
+            // Berechnen
+            calculate();
+        }
+        
+        function clearAllFields() {
+            // Basisdaten
+            document.getElementById('annualConsumption').value = '';
+            document.getElementById('residualPower').value = '';
+            document.getElementById('feedIn').value = '';
+            
+            // Anbieter 1
+            document.getElementById('compName').value = '';
+            document.getElementById('compPrice').value = '';
+            document.getElementById('compGridPrice').value = '';
+            document.getElementById('compSmartSystem').checked = false;
+            
+            // Anbieter 2
+            document.getElementById('k5Name').value = '';
+            document.getElementById('k5Price').value = '';
+            document.getElementById('k5GridPrice').value = '';
+            document.getElementById('k5SmartSystem').checked = false;
+            
+            // Systemgegenüberstellung
+            document.getElementById('comp_annualConsumption').value = '';
+            document.getElementById('comp_residualPower').value = '';
+            document.getElementById('comp_feedIn').value = '';
+            document.getElementById('k5_annualConsumption').value = '';
+            document.getElementById('k5_residualPower').value = '';
+            document.getElementById('k5_feedIn').value = '';
+            
+            // Namen zurücksetzen
+            document.getElementById('compHeaderName').textContent = '';
+            document.getElementById('compSystemTitle').textContent = 'Anbieter 1';
+            document.getElementById('k5HeaderName').textContent = '';
+            document.getElementById('k5SystemTitle').textContent = 'Anbieter 2';
+            
+            // Reset save button mode
+            currentLoadedIndex = null;
+            setSaveButtonMode(false);
+            
+            // Berechnung zurücksetzen (wird automatisch weiß)
+            calculate();
+        }
+        
+        function saveCalculation() {
+            const name = document.getElementById('saveName').value.trim();
+            if (!name) {
+                showAlert('Bitte geben Sie einen Namen für die Berechnung ein.');
+                return;
+            }
+            
+            // Ergebnisse aus DOM lesen
+            const paybackYears = document.getElementById('paybackYears').textContent;
+            const yearlySavings = document.getElementById('yearlySavings').textContent;
+            const total30Display = document.getElementById('total30Display').textContent;
+            
+            const data = {
+                name: name,
+                date: new Date().toLocaleString('de-DE'),
+                results: {
+                    paybackYears: paybackYears,
+                    yearlySavings: yearlySavings,
+                    total30: total30Display
+                },
+                values: {
+                    annualConsumption: document.getElementById('annualConsumption').value,
+                    residualPower: document.getElementById('residualPower').value,
+                    feedIn: document.getElementById('feedIn').value,
+                    compName: document.getElementById('compName').value,
+                    compPrice: document.getElementById('compPrice').value,
+                    compGridPrice: document.getElementById('compGridPrice').value,
+                    compSmartSystem: document.getElementById('compSmartSystem').checked,
+                    k5Name: document.getElementById('k5Name').value,
+                    k5Price: document.getElementById('k5Price').value,
+                    k5GridPrice: document.getElementById('k5GridPrice').value,
+                    k5SmartSystem: document.getElementById('k5SmartSystem').checked,
+                    comp_annualConsumption: document.getElementById('comp_annualConsumption').value,
+                    comp_residualPower: document.getElementById('comp_residualPower').value,
+                    comp_feedIn: document.getElementById('comp_feedIn').value,
+                    k5_annualConsumption: document.getElementById('k5_annualConsumption').value,
+                    k5_residualPower: document.getElementById('k5_residualPower').value,
+                    k5_feedIn: document.getElementById('k5_feedIn').value
+                }
+            };
+            
+            let saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            saved.push(data);
+            localStorage.setItem('angebotsvergleich_saved', JSON.stringify(saved));
+            
+            document.getElementById('saveName').value = '';
+            loadSavedList();
+            showAlert('Berechnung gespeichert!');
+        }
+        
+        function showAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-dialog">
+                    <p class="modal-message">${message}</p>
+                    <div class="modal-buttons">
+                        <button class="modal-btn modal-btn-confirm" onclick="closeModal()" style="width: 100%;">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function loadSavedList() {
+            const saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            const list = document.getElementById('savedList');
+            
+            if (saved.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">Keine gespeicherten Berechnungen</p>';
+                return;
+            }
+            
+            // Reverse array so newest items appear first
+            const reversedSaved = [...saved].reverse();
+            
+            list.innerHTML = reversedSaved.map((item, reverseIndex) => {
+                // Calculate original index for functions
+                const index = saved.length - 1 - reverseIndex;
+                const results = item.results || { paybackYears: '-', yearlySavings: '-', total30: '-' };
+                return `
+                <div class="saved-item">
+                    <div class="saved-item-info">
+                        <div class="saved-item-name-date">
+                            <div class="saved-item-name">${item.name}</div>
+                            <div class="saved-item-date">${item.date}</div>
+                        </div>
+                        <div class="saved-item-results">
+                            <div class="saved-result-item">
+                                <div class="saved-result-label">Differenz</div>
+                                <div class="saved-result-value">${results.paybackYears} Jahre</div>
+                            </div>
+                            <div class="saved-result-item">
+                                <div class="saved-result-label">Ersparnis/Jahr</div>
+                                <div class="saved-result-value">${results.yearlySavings}</div>
+                            </div>
+                            <div class="saved-result-item">
+                                <div class="saved-result-label">Vorteil 30 Jahre</div>
+                                <div class="saved-result-value">${results.total30}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="saved-item-actions">
+                        <button class="action-btn" onclick="loadCalculation(${index})">Laden</button>
+                        <button class="action-btn" onclick="renameCalculation(${index})">Umbenennen</button>
+                        <button class="action-btn delete" onclick="deleteCalculation(${index})">Löschen</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+        
+        function loadCalculation(index) {
+            const saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            const data = saved[index];
+            
+            if (!data) return;
+            
+            currentLoadedIndex = index;
+            
+            const v = data.values;
+            document.getElementById('annualConsumption').value = v.annualConsumption;
+            document.getElementById('residualPower').value = v.residualPower;
+            document.getElementById('feedIn').value = v.feedIn;
+            document.getElementById('compName').value = v.compName;
+            document.getElementById('compPrice').value = v.compPrice;
+            document.getElementById('compGridPrice').value = v.compGridPrice;
+            document.getElementById('compSmartSystem').checked = v.compSmartSystem;
+            document.getElementById('k5Name').value = v.k5Name;
+            document.getElementById('k5Price').value = v.k5Price;
+            document.getElementById('k5GridPrice').value = v.k5GridPrice;
+            document.getElementById('k5SmartSystem').checked = v.k5SmartSystem;
+            document.getElementById('comp_annualConsumption').value = v.comp_annualConsumption;
+            document.getElementById('comp_residualPower').value = v.comp_residualPower;
+            document.getElementById('comp_feedIn').value = v.comp_feedIn;
+            document.getElementById('k5_annualConsumption').value = v.k5_annualConsumption;
+            document.getElementById('k5_residualPower').value = v.k5_residualPower;
+            document.getElementById('k5_feedIn').value = v.k5_feedIn;
+            
+            // Namen aktualisieren
+            document.getElementById('compHeaderName').textContent = v.compName || '';
+            document.getElementById('compSystemTitle').textContent = v.compName || 'Anbieter 1';
+            document.getElementById('k5HeaderName').textContent = v.k5Name || '';
+            document.getElementById('k5SystemTitle').textContent = v.k5Name || 'Anbieter 2';
+            
+            calculate();
+            
+            // Switch to editing mode
+            setSaveButtonMode(true, data.name);
+        }
+        
+        function updateCurrentCalculation() {
+            if (currentLoadedIndex === null) return;
+            
+            updateCalculation(currentLoadedIndex);
+            setSaveButtonMode(false);
+            currentLoadedIndex = null;
+        }
+        
+        function saveAsNew() {
+            // Speichere zuerst mit aktuellem Namen
+            const name = document.getElementById('saveName').value.trim();
+            if (!name) {
+                showAlert('Bitte geben Sie einen Namen für die neue Berechnung ein.');
+                return;
+            }
+            
+            // Ergebnisse aus DOM lesen
+            const paybackYears = document.getElementById('paybackYears').textContent;
+            const yearlySavings = document.getElementById('yearlySavings').textContent;
+            const total30Display = document.getElementById('total30Display').textContent;
+            
+            const data = {
+                name: name,
+                date: new Date().toLocaleString('de-DE'),
+                results: {
+                    paybackYears: paybackYears,
+                    yearlySavings: yearlySavings,
+                    total30: total30Display
+                },
+                values: {
+                    annualConsumption: document.getElementById('annualConsumption').value,
+                    residualPower: document.getElementById('residualPower').value,
+                    feedIn: document.getElementById('feedIn').value,
+                    compName: document.getElementById('compName').value,
+                    compPrice: document.getElementById('compPrice').value,
+                    compGridPrice: document.getElementById('compGridPrice').value,
+                    compSmartSystem: document.getElementById('compSmartSystem').checked,
+                    k5Name: document.getElementById('k5Name').value,
+                    k5Price: document.getElementById('k5Price').value,
+                    k5GridPrice: document.getElementById('k5GridPrice').value,
+                    k5SmartSystem: document.getElementById('k5SmartSystem').checked,
+                    comp_annualConsumption: document.getElementById('comp_annualConsumption').value,
+                    comp_residualPower: document.getElementById('comp_residualPower').value,
+                    comp_feedIn: document.getElementById('comp_feedIn').value,
+                    k5_annualConsumption: document.getElementById('k5_annualConsumption').value,
+                    k5_residualPower: document.getElementById('k5_residualPower').value,
+                    k5_feedIn: document.getElementById('k5_feedIn').value
+                }
+            };
+            
+            let saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            saved.push(data);
+            localStorage.setItem('angebotsvergleich_saved', JSON.stringify(saved));
+            
+            // Reset nach erfolgreichem Speichern
+            currentLoadedIndex = null;
+            setSaveButtonMode(false);
+            loadSavedList();
+            showAlert('Als neue Berechnung gespeichert!');
+        }
+        
+        function updateCalculation(index) {
+            const saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            const item = saved[index];
+            
+            if (!item) return;
+            
+            // Ergebnisse aus DOM lesen
+            const paybackYears = document.getElementById('paybackYears').textContent;
+            const yearlySavings = document.getElementById('yearlySavings').textContent;
+            const total30Display = document.getElementById('total30Display').textContent;
+            
+            // Aktuelle Werte überschreiben
+            item.date = new Date().toLocaleString('de-DE');
+            item.results = {
+                paybackYears: paybackYears,
+                yearlySavings: yearlySavings,
+                total30: total30Display
+            };
+            item.values = {
+                annualConsumption: document.getElementById('annualConsumption').value,
+                residualPower: document.getElementById('residualPower').value,
+                feedIn: document.getElementById('feedIn').value,
+                compName: document.getElementById('compName').value,
+                compPrice: document.getElementById('compPrice').value,
+                compGridPrice: document.getElementById('compGridPrice').value,
+                compSmartSystem: document.getElementById('compSmartSystem').checked,
+                k5Name: document.getElementById('k5Name').value,
+                k5Price: document.getElementById('k5Price').value,
+                k5GridPrice: document.getElementById('k5GridPrice').value,
+                k5SmartSystem: document.getElementById('k5SmartSystem').checked,
+                comp_annualConsumption: document.getElementById('comp_annualConsumption').value,
+                comp_residualPower: document.getElementById('comp_residualPower').value,
+                comp_feedIn: document.getElementById('comp_feedIn').value,
+                k5_annualConsumption: document.getElementById('k5_annualConsumption').value,
+                k5_residualPower: document.getElementById('k5_residualPower').value,
+                k5_feedIn: document.getElementById('k5_feedIn').value
+            };
+            
+            saved[index] = item;
+            localStorage.setItem('angebotsvergleich_saved', JSON.stringify(saved));
+            loadSavedList();
+            showAlert('Berechnung aktualisiert!');
+        }
+        
+        function renameCalculation(index) {
+            const saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            const item = saved[index];
+            
+            if (!item) return;
+            
+            // Erstelle Modal
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-dialog">
+                    <h3 class="modal-title">Berechnung umbenennen</h3>
+                    <input type="text" class="modal-input" id="renameInput" value="${item.name}" />
+                    <div class="modal-buttons">
+                        <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Abbrechen</button>
+                        <button class="modal-btn modal-btn-confirm" onclick="confirmRename(${index})">Umbenennen</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Focus auf Input
+            setTimeout(() => {
+                const input = document.getElementById('renameInput');
+                input.focus();
+                input.select();
+            }, 100);
+        }
+        
+        function confirmRename(index) {
+            const newName = document.getElementById('renameInput').value.trim();
+            if (!newName) return;
+            
+            const saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            saved[index].name = newName;
+            localStorage.setItem('angebotsvergleich_saved', JSON.stringify(saved));
+            
+            closeModal();
+            loadSavedList();
+        }
+        
+        function deleteCalculation(index) {
+            // Erstelle Modal
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-dialog">
+                    <h3 class="modal-title">Löschen bestätigen</h3>
+                    <p class="modal-message">Möchten Sie diese Berechnung wirklich löschen?</p>
+                    <div class="modal-buttons">
+                        <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Abbrechen</button>
+                        <button class="modal-btn modal-btn-delete" onclick="confirmDelete(${index})">Löschen</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function confirmDelete(index) {
+            let saved = JSON.parse(localStorage.getItem('angebotsvergleich_saved') || '[]');
+            saved.splice(index, 1);
+            localStorage.setItem('angebotsvergleich_saved', JSON.stringify(saved));
+            
+            closeModal();
+            loadSavedList();
+        }
+        
+        function closeModal() {
+            const modals = document.querySelectorAll('.modal-overlay');
+            modals.forEach(modal => modal.remove());
+        }
+        
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme === 'dark' ? '' : savedTheme);
+            
+            const iconSvg = document.querySelector('.theme-icon-svg');
+            const label = document.querySelector('.control-label');
+            
+            if (savedTheme === '1k5') {
+                iconSvg.innerHTML = '<path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" fill="#d1d5db"/>';
+                label.textContent = '1K5°';
+            } else {
+                iconSvg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#d1d5db"/>';
+                label.textContent = 'Dark';
+            }
+            
+            // Load saved calculations list
+            loadSavedList();
+        });
+        
+        // Setup input formatting (includes change event for calculation)
+        setupInputFormatting('annualConsumption', 'kWh');
+        setupInputFormatting('residualPower', 'kWh');
+        setupInputFormatting('feedIn', 'kWh');
+        setupInputFormatting('comp_annualConsumption', 'kWh');
+        setupInputFormatting('comp_residualPower', 'kWh');
+        setupInputFormatting('comp_feedIn', 'kWh');
+        setupInputFormatting('k5_annualConsumption', 'kWh');
+        setupInputFormatting('k5_residualPower', 'kWh');
+        setupInputFormatting('k5_feedIn', 'kWh');
+        setupInputFormatting('compPrice', '€');
+        setupInputFormatting('k5Price', '€');
+        setupInputFormatting('compGridPrice', 'Cent/kWh');
+        setupInputFormatting('k5GridPrice', 'Cent/kWh');
+        
+        // Toggle switches
+        document.getElementById('compSmartSystem').addEventListener('change', calculate);
+        document.getElementById('k5SmartSystem').addEventListener('change', calculate);
+        
+        // System comparison toggle
+        document.getElementById('systemComparisonToggle').addEventListener('change', function() {
+            const panel = document.getElementById('systemComparisonPanel');
+            panel.classList.toggle('active');
+            calculate();
+        });
+        
+        // Update provider names
+        document.getElementById('k5Name').addEventListener('input', (e) => {
+            const name = e.target.value || 'Anbieter 2';
+            document.getElementById('k5HeaderName').textContent = e.target.value || '';
+            document.getElementById('k5SystemTitle').textContent = name;
+        });
+        
+        document.getElementById('compName').addEventListener('input', (e) => {
+            const name = e.target.value || 'Anbieter 1';
+            document.getElementById('compHeaderName').textContent = e.target.value || '';
+            document.getElementById('compSystemTitle').textContent = name;
+        });
+    </script>
+</body>
+</html>
